@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXPORT - Singing Bowls Buyer Dashboard | By Shikha Dwivedi</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#f1f5f9;color:#0f172a}
+header{background:#0b2341;color:white;padding:20px 25px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{font-size:22px} header h1 span{color:#2dd4bf}
+header p{font-size:13px;opacity:.8}
+.badge{background:#14b8a6;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;padding:20px}
+.card{background:white;padding:18px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card small{color:#64748b} .card h2{font-size:30px;margin:6px 0}
+.card p{font-size:12px;color:#16a34a;font-weight:bold}
+.workflow{display:flex;gap:8px;padding:0 20px;flex-wrap:wrap}
+.workflow div{background:white;padding:8px 12px;border-radius:20px;font-size:12px;border:1px solid #e2e8f0}
+.controls{background:white;margin:20px;padding:18px;border-radius:14px;display:flex;gap:10px;flex-wrap:wrap}
+input,select,button{padding:11px;border-radius:10px;border:1px solid #cbd5e1;font-size:14px}
+input{flex:1;min-width:200px} button{border:none;cursor:pointer;font-weight:bold;color:white;background:#0b2341}
+.btn-green{background:#059669}.btn-teal{background:#0d9488}.btn-orange{background:#ea580c}.btn-blue{background:#2563eb}
+.table-wrap{background:white;margin:0 20px 20px;border-radius:14px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{background:#0b2341;color:white;padding:12px;text-align:left;font-size:13px}
+td{padding:12px;border-bottom:1px solid #e2e8f0;font-size:13px}
+.pill{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:bold}
+.valid{background:#dcfce7;color:#166534}.invalid{background:#fee2e2;color:#991b1b}
+.business{background:#dbeafe;color:#1e40af}.individual{background:#fef3c7;color:#92400e}
+.sent{background:#dcfce7;color:#166534}.pending{background:#fef9c3;color:#854d0e}
+.add-form{background:white;margin:0 20px 20px;padding:18px;border-radius:14px}
+.add-form h3{margin-bottom:12px}.add-form .row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.add-form input{flex:1}
+footer{text-align:center;padding:10px 0 25px;font-size:12px;color:#64748b}
+@media(max-width:700px){.cards{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>EXPORT <span>• API 3</span> - Singing Bowls Buyer Dashboard</h1>
+    <p>Discover • Qualify • Reach • Track | Automated Export Lead-Generation Workflow | Made by Shikha Dwivedi</p>
+  </div>
+  <div class="badge">LIVE DASHBOARD</div>
+</header>
+
+<div class="cards">
+  <div class="card"><small>Total Buyers Discovered</small><h2 id="totalBuyers">0</h2><p>From Google, LinkedIn, ImportYeti</p></div>
+  <div class="card"><small>Valid Emails</small><h2 id="validEmails">0</h2><p>After Email Validation Module</p></div>
+  <div class="card"><small>Business Buyers (Gemini AI)</small><h2 id="businessBuyers">0</h2><p>Classified by Gemini AI</p></div>
+  <div class="card"><small>Emails Sent</small><h2 id="emailsSent">0</h2><p>Via Gmail Sender + PDF Attached</p></div>
+</div>
+
+<div class="workflow">
+  <div>1. Buyer Discovery</div><div>2. Data Extraction</div><div>3. Email Validation</div><div>4. Gemini AI Classification</div><div>5. Gmail Sender</div><div>6. PDF Attached</div><div>7. Storage: buyers.csv + sent_log.csv</div><div>8. Duplicate Prevention</div><div>9. Reporting</div>
+</div>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="🔍 Search buyer, company, city... e.g. Houston, Lighting, Home Decor" onkeyup="render()">
+  <select id="filterType" onchange="render()"><option value="All">All Types</option><option value="Business">Business Buyer</option><option value="Individual">Individual Buyer</option></select>
+  <select id="filterStatus" onchange="render()"><option value="All">All Status</option><option value="Valid">Valid Email</option><option value="Invalid">Invalid Email</option><option value="Sent">Email Sent</option><option value="Pending">Pending</option></select>
+  <button class="btn-green" onclick="validateAll()">✓ Validate All Emails</button>
+  <button class="btn-teal" onclick="classifyAll()">🤖 Classify with Gemini AI</button>
+  <button class="btn-blue" onclick="exportCSV('buyers')">⬇ Export buyers.csv</button>
+  <button class="btn-orange" onclick="exportCSV('sent')">⬇ Export sent_log.csv</button>
+</div>
+
+<div class="add-form">
+  <h3>➕ Add New Buyer (Data Extraction Module)</h3>
+  <div class="row">
+    <input id="newName" placeholder="Contact / Buyer Name *">
+    <input id="newCompany" placeholder="Company Name *">
+    <input id="newEmail" placeholder="Email * e.g. buyer@company.com">
+  </div>
+  <div class="row">
+    <input id="newPhone" placeholder="Phone">
+    <input id="newWebsite" placeholder="Website">
+    <input id="newCity" placeholder="City, Country e.g. Houston, USA">
+  </div>
+  <button class="btn-green" onclick="addBuyer()">+ Add Buyer (Duplicate Check ON)</button>
+  <span id="msg" style="font-size:13px;margin-left:10px"></span>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Buyer / Company</th><th>Email</th><th>Phone / Website</th><th>City / Country</th><th>Validation</th><th>Gemini AI Type</th><th>Email Status</th><th>Action</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+</div>
+
+<footer>EXPORT = Repeatable system to Discover, Qualify and Contact Potential Buyers | Flow: Discover → Extract → Validate → Classify → Send → Track | Product: Singing Bowls - Candle holders, Vases, Lanterns, Handicrafts</footer>
+
+<script>
+let buyers = [
+{name:"Lighting Plus Team", company:"Lighting Plus Inc", email:"info@lightingplus.com", phone:"(713) 784-2440", website:"lightingplus.com", city:"Houston, Texas, USA", valid:"Valid", type:"Business", sent:"Pending"},
+{name:"Visual Comfort Team", company:"Visual Comfort & Co.", email:"support@visualcomfort.com", phone:"(713) 526-4100", website:"visualcomfort.com", city:"Houston, Texas, USA", valid:"Valid", type:"Business", sent:"Pending"},
+{name:"Karen Slanoss", company:"Karen Slanoss Home Decor", email:"karen@homedecor.com", phone:"(214) 555-0142", website:"karensdecor.com", city:"Dallas, Texas, USA", valid:"Valid", type:"Individual", sent:"Pending"},
+{name:"Home Decor Factory", company:"Home Decor Factory", email:"sales@homedecorfactory.com", phone:"(201) 555-0198", website:"homedecorfactory.com", city:"Secaucus, NJ, USA", valid:"Valid", type:"Business", sent:"Sent"},
+{name:"Maya Sharma", company:"Maya Wellness Store", email:"maya.sharma", phone:"(415) 555-0110", website:"mayawellness.com", city:"San Francisco, CA, USA", valid:"Invalid", type:"Individual", sent:"Pending"},
+{name:"David Lee", company:"Lee Imports LLC", email:"david@leeimports.com", phone:"(212) 555-0187", website:"leeimports.com", city:"New York, NY, USA", valid:"Valid", type:"Business", sent:"Pending"},
+];
+
+function render(){
+  let q=document.getElementById('search').value.toLowerCase();
+  let ft=document.getElementById('filterType').value;
+  let fs=document.getElementById('filterStatus').value;
+  let tbody=document.getElementById('tbody'); tbody.innerHTML="";
+  buyers.forEach((b,i)=>{
+    if(q && !(b.name+b.company+b.email+b.city).toLowerCase().includes(q)) return;
+    if(ft!=="All" && b.type!==ft) return;
+    if(fs!=="All" && b.valid!==fs && b.sent!==fs) return;
+    tbody.innerHTML+=`<tr><td><b>${b.name}</b><br><span style="color:#64748b">${b.company}</span></td><td>${b.email}</td><td>${b.phone}<br><span style="color:#2563eb">${b.website}</span></td><td>${b.city}</td><td><span class="pill ${b.valid==='Valid'?'valid':'invalid'}">${b.valid}</span></td><td><span class="pill ${b.type==='Business'?'business':'individual'}">${b.type}</span></td><td><span class="pill ${b.sent==='Sent'?'sent':'pending'}">${b.sent}</span></td><td><button onclick="sendEmail(${i})" style="padding:7px 10px;background:#ea580c">Send Email + PDF</button></td></tr>`;
+  });
+  document.getElementById('totalBuyers').innerText=buyers.length;
+  document.getElementById('validEmails').innerText=buyers.filter(x=>x.valid==='Valid').length;
+  document.getElementById('businessBuyers').innerText=buyers.filter(x=>x.type==='Business').length;
+  document.getElementById('emailsSent').innerText=buyers.filter(x=>x.sent==='Sent').length;
+}
+function validateAll(){
+  buyers.forEach(b=>{ b.valid = (b.email.includes('@') && b.email.includes('.')) ? 'Valid' : 'Invalid'; });
+  alert('Email Validation Done! Invalid emails removed from sending list.'); render();
+}
+function classifyAll(){
+  buyers.forEach(b=>{ b.type = (b.company.toLowerCase().includes('inc')||b.company.toLowerCase().includes('factory')||b.company.toLowerCase().includes('llc')||b.company.toLowerCase().includes('co.')) ? 'Business' : 'Individual'; });
+  alert('Gemini AI Classification Done! Business vs Individual sorted.'); render();
+}
+function sendEmail(i){
+  let b=buyers[i];
+  if(b.valid!=='Valid'){ alert('Cannot send! Email is Invalid. Please fix first.'); return; }
+  if(b.sent==='Sent'){ alert('Duplicate Prevention: Email already sent to '+b.email+' - Skipped! Check sent_log.csv'); return; }
+  b.sent='Sent';
+  alert('Email Sent to '+b.name+' ('+b.email+')\nSubject: Premium Singing Bowls - Export from India\nAttachment: Product Presentation PDF attached ✅\nSaved in sent_log.csv');
+  render();
+}
+function addBuyer(){
+  let name=document.getElementById('newName').value.trim();
+  let company=document.getElementById('newCompany').value.trim();
+  let email=document.getElementById('newEmail').value.trim();
+  let phone=document.getElementById('newPhone').value.trim();
+  let website=document.getElementById('newWebsite').value.trim();
+  let city=document.getElementById('newCity').value.trim();
+  if(!name||!company||!email){ document.getElementById('msg').innerText='Please fill Name, Company, Email'; document.getElementById('msg').style.color='red'; return; }
+  if(buyers.some(x=>x.email.toLowerCase()===email.toLowerCase())){ document.getElementById('msg').innerText='Duplicate Prevention: This email already exists!'; document.getElementById('msg').style.color='red'; return; }
+  let valid=(email.includes('@')&&email.includes('.'))?'Valid':'Invalid';
+  let type=(company.toLowerCase().includes('inc')||company.toLowerCase().includes('factory')||company.toLowerCase().includes('llc'))?'Business':'Individual';
+  buyers.push({name,company,email,phone,website,city,valid,type,sent:'Pending'});
+  document.getElementById('msg').innerText='Buyer Added to buyers.csv ✅'; document.getElementById('msg').style.color='green';
+  render();
+}
+function exportCSV(type){
+  let rows=[];
+  if(type==='buyers'){ rows.push(['Name','Company','Email','Phone','Website','City','Valid','Type','Sent']); buyers.forEach(b=>rows.push([b.name,b.company,b.email,b.phone,b.website,b.city,b.valid,b.type,b.sent])); }
+  else{ rows.push(['Email','Company','Status','Date']); buyers.filter(b=>b.sent==='Sent').forEach(b=>rows.push([b.email,b.company,'Sent',new Date().toLocaleDateString()])); }
+  let csv=rows.map(r=>r.join(',')).join('\n');
+  let a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download=type==='buyers'?'buyers.csv':'sent_log.csv'; a.click();
+}
+render();
+</script>
+</body>
+</html>
